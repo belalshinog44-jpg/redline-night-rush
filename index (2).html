@@ -6102,8 +6102,8 @@ const App = {
     const p = this.player;
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     const spd = Math.abs(p.vF);
-    const back = 6.3 + Math.min(2.8, spd*0.05);
-    const height = 2.45 + Math.min(0.85, spd*0.010);
+    const back = 5.7 + Math.min(2.3, spd*0.042);
+    const height = 2.25 + Math.min(0.75, spd*0.009);
     const target = new THREE.Vector3(p.pos.x - fx*back, height, p.pos.y - fz*back);
     if(!this.camPos) this.camPos = target.clone();
     const k = 1 - Math.pow(0.0025, dt);
@@ -6113,8 +6113,8 @@ const App = {
       this.camPos.y += (Math.random()-0.5)*p.shake*0.4;
     }
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(p.pos.x + fx*6, 1.05 + Math.min(0.6, spd*0.006), p.pos.y + fz*6);
-    const targetFov = 64 + Math.min(20, spd*0.42) + (inp.nitro && p.nitro>0.02 ? 7 : 0);
+    this.camera.lookAt(p.pos.x + fx*5, 1.02 + Math.min(0.5, spd*0.005), p.pos.y + fz*5);
+    const targetFov = 58 + Math.min(16, spd*0.34) + (inp.nitro && p.nitro>0.02 ? 7 : 0);
     this.camera.fov += (targetFov - this.camera.fov)*Math.min(1, dt*3);
     this.camera.updateProjectionMatrix();
     this.camera.rotation.z += -p.steer*0.035;
@@ -6172,6 +6172,7 @@ const App = {
   }
 };
 
+window.__BUILD='r3';
 window.addEventListener('load', ()=>{
   App.init().catch(e=>{
     console.error('INIT FAIL', e);
