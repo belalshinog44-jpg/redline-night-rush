@@ -5105,7 +5105,7 @@ function buildWorld(scene, renderer){
   const asphaltTex=new THREE.CanvasTexture(asphaltCv);
   asphaltTex.wrapS=asphaltTex.wrapT=THREE.RepeatWrapping;
   asphaltTex.repeat.set(3, 90);
-  const roadMat = new THREE.MeshStandardMaterial({color:0x07070b, map:asphaltTex, roughness:.92, metalness:.10, envMapIntensity:.10});
+  const roadMat = new THREE.MeshLambertMaterial({color:0x07070b, map:asphaltTex});
   const road = new THREE.Mesh(g, roadMat); road.frustumCulled=false; scene.add(road);
 
   /* ---------- neon edge strips ---------- */
@@ -5153,8 +5153,8 @@ function buildWorld(scene, renderer){
     const gg=new THREE.BufferGeometry();
     gg.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));
     gg.setIndex(bi); gg.computeVertexNormals();
-    const mat=new THREE.MeshStandardMaterial({color:0x12121c, roughness:.7, metalness:.45,
-      emissive:sign<0?0x0a3a4a:0x3a0a24, emissiveIntensity:.8, envMapIntensity:.35, side:THREE.DoubleSide});
+    const mat=new THREE.MeshLambertMaterial({color:0x12121c,
+      emissive:sign<0?0x0a3a4a:0x3a0a24, emissiveIntensity:1.0, side:THREE.DoubleSide});
     const mesh=new THREE.Mesh(gg,mat); mesh.frustumCulled=false; scene.add(mesh);
   }
   barrier(-1); barrier(1);
@@ -5184,7 +5184,7 @@ function buildWorld(scene, renderer){
 
   /* ---------- ground ---------- */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),
-    new THREE.MeshStandardMaterial({color:0x04040a, roughness:1, envMapIntensity:0.0}));
+    new THREE.MeshLambertMaterial({color:0x04040a}));
   ground.rotation.x=-Math.PI/2; ground.position.y=-0.05; scene.add(ground);
 
   /* ---------- buildings ---------- */
@@ -5204,8 +5204,8 @@ function buildWorld(scene, renderer){
     return t;
   })();
   const bGeo = new THREE.BoxGeometry(1,1,1);
-  const bMat = new THREE.MeshStandardMaterial({color:0x14141f, roughness:.85, metalness:.2,
-    map:winTex, emissive:0xffffff, emissiveMap:winTex, emissiveIntensity:.62, envMapIntensity:.08});
+  const bMat = new THREE.MeshLambertMaterial({color:0x14141f,
+    map:winTex, emissive:0xffffff, emissiveMap:winTex, emissiveIntensity:.75});
   const buildings = new THREE.InstancedMesh(bGeo, bMat, 260);
   let bi2=0;
   const col = new THREE.Color();
@@ -5237,7 +5237,7 @@ function buildWorld(scene, renderer){
 
   /* ---------- street lights ---------- */
   const poleGeo=new THREE.CylinderGeometry(0.11,0.14,7,5);
-  const poleMat=new THREE.MeshStandardMaterial({color:0x3a3a4a, roughness:.6, metalness:.7});
+  const poleMat=new THREE.MeshLambertMaterial({color:0x3a3a4a});
   const poles=new THREE.InstancedMesh(poleGeo,poleMat,120);
   const bulbGeo=new THREE.SphereGeometry(0.34,6,5);
   const bulbMat=new THREE.MeshBasicMaterial({color:0xffe6b0});
@@ -5260,15 +5260,13 @@ function buildWorld(scene, renderer){
   /* ---------- start / finish gantry ---------- */
   const startP = P[0], startN = NR[0], startT = T[0];
   const gantry = new THREE.Group();
-  const gmat = new THREE.MeshStandardMaterial({color:0x1b1b2a, roughness:.5, metalness:.6,
-    emissive:0x2a0a18, emissiveIntensity:.6});
+  const gmat = new THREE.MeshLambertMaterial({color:0x1b1b2a, emissive:0x2a0a18, emissiveIntensity:.8});
   for(const s of [-1,1]){
     const post=new THREE.Mesh(new THREE.BoxGeometry(0.7,7.4,0.7), gmat);
     post.position.set(s*(HALF_W+0.9), 3.7, 0); gantry.add(post);
   }
   const beam=new THREE.Mesh(new THREE.BoxGeometry((HALF_W+1.2)*2, 1.5, 0.8),
-    new THREE.MeshStandardMaterial({color:0x120f22, roughness:.4, metalness:.6,
-      emissive:0xff2d78, emissiveIntensity:.55}));
+    new THREE.MeshLambertMaterial({color:0x120f22, emissive:0xff2d78, emissiveIntensity:.75}));
   beam.position.y=7.0; gantry.add(beam);
   const lineCv=document.createElement('canvas'); lineCv.width=64; lineCv.height=16;
   const lc=lineCv.getContext('2d');
@@ -5769,7 +5767,7 @@ const App = {
     UI.init();
     this.canvas = document.getElementById('c');
     this.renderer = new THREE.WebGLRenderer({canvas:this.canvas, antialias:false, powerPreference:'high-performance'});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, this.touchMode ? 1.6 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -6104,8 +6102,8 @@ const App = {
     const p = this.player;
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     const spd = Math.abs(p.vF);
-    const back = 7.0 + Math.min(3.2, spd*0.055);
-    const height = 2.75 + Math.min(1.0, spd*0.011);
+    const back = 5.7 + Math.min(2.3, spd*0.042);
+    const height = 2.25 + Math.min(0.75, spd*0.009);
     const target = new THREE.Vector3(p.pos.x - fx*back, height, p.pos.y - fz*back);
     if(!this.camPos) this.camPos = target.clone();
     const k = 1 - Math.pow(0.0025, dt);
@@ -6115,8 +6113,8 @@ const App = {
       this.camPos.y += (Math.random()-0.5)*p.shake*0.4;
     }
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(p.pos.x + fx*6, 1.05 + Math.min(0.6, spd*0.006), p.pos.y + fz*6);
-    const targetFov = 62 + Math.min(20, spd*0.42) + (inp.nitro && p.nitro>0.02 ? 7 : 0);
+    this.camera.lookAt(p.pos.x + fx*5, 1.02 + Math.min(0.5, spd*0.005), p.pos.y + fz*5);
+    const targetFov = 58 + Math.min(16, spd*0.34) + (inp.nitro && p.nitro>0.02 ? 7 : 0);
     this.camera.fov += (targetFov - this.camera.fov)*Math.min(1, dt*3);
     this.camera.updateProjectionMatrix();
     this.camera.rotation.z += -p.steer*0.035;
@@ -6136,8 +6134,10 @@ const App = {
     if(this.fpsAcc > 1.5){
       const fps = this.fpsN/this.fpsAcc;
       if(fps < 42){ this.lowFps++; } else { this.lowFps = Math.max(0, this.lowFps-1); }
-      if(this.lowFps >= 2 && this.renderer.getPixelRatio() > 1){
-        this.renderer.setPixelRatio(1); this.lowFps = 0;
+      if(this.lowFps >= 2){
+        const pr = this.renderer.getPixelRatio();
+        if(pr > 1.2){ this.renderer.setPixelRatio(1.2); this.lowFps = 0; }
+        else if(pr > 1.0){ this.renderer.setPixelRatio(1.0); this.lowFps = 0; }
       }
       this.fpsAcc = 0; this.fpsN = 0;
     }
@@ -6172,6 +6172,7 @@ const App = {
   }
 };
 
+window.__BUILD='r3';
 window.addEventListener('load', ()=>{
   App.init().catch(e=>{
     console.error('INIT FAIL', e);
